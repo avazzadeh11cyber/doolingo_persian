@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { QUESTIONS } from "./src/data/a1-unit-01";
+import { loadProgress, saveProgress } from "./src/storage/progress";
 import {
   SafeAreaView,
   ScrollView,
@@ -74,6 +75,7 @@ export default function App() {
   const [xp, setXp] = useState(0);
   const [completedLessons, setCompletedLessons] = useState(0);
   const [correctAnswers, setCorrectAnswers] = useState(0);
+  const [isProgressLoaded, setIsProgressLoaded] = useState(false);
 
   const question = QUESTIONS[questionIndex];
   const isCorrect = selectedAnswer === question.answer;
@@ -81,6 +83,40 @@ export default function App() {
     () => ((questionIndex + (selectedAnswer ? 1 : 0)) / QUESTIONS.length) * 100,
     [questionIndex, selectedAnswer]
   );
+
+  useEffect(() => {
+    let isActive = true;
+
+    async function restoreProgress() {
+      try {
+        const savedProgress = await loadProgress();
+        if (isActive) {
+          setXp(savedProgress.xp);
+          setCompletedLessons(savedProgress.completedLessons);
+        }
+      } catch (error) {
+        console.warn("Could not restore learning progress:", error);
+      } finally {
+        if (isActive) {
+          setIsProgressLoaded(true);
+        }
+      }
+    }
+
+    void restoreProgress();
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isProgressLoaded) return;
+
+    void saveProgress({ xp, completedLessons }).catch((error: unknown) => {
+      console.warn("Could not save learning progress:", error);
+    });
+  }, [isProgressLoaded, xp, completedLessons]);
 
   function startLesson() {
     setQuestionIndex(0);
@@ -263,7 +299,7 @@ export default function App() {
         </View>
         <View style={styles.noteCard}>
           <Text style={styles.cardTitle}>پیشرفتت ذخیره می‌شه</Text>
-          <Text style={styles.bodyText}>در این نسخه آزمایشی، آمار تا وقتی برنامه بازه نگه داشته می‌شه. ذخیره‌سازی دائمی در مرحله بعد اضافه می‌شه.</Text>
+          <Text style={styles.bodyText}>امتیازها و تعداد درس‌های تکمیل‌شده روی همین دستگاه ذخیره می‌شن و بعد از بستن برنامه هم باقی می‌مونن.</Text>
         </View>
       </ScrollView>
     );
