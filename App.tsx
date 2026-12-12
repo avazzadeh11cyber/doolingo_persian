@@ -100,6 +100,7 @@ export default function App() {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [xp, setXp] = useState(0);
   const [completedLessons, setCompletedLessons] = useState(0);
+  const [correctAnswers, setCorrectAnswers] = useState(0);
 
   const question = QUESTIONS[questionIndex];
   const isCorrect = selectedAnswer === question.answer;
@@ -111,6 +112,7 @@ export default function App() {
   function startLesson() {
     setQuestionIndex(0);
     setSelectedAnswer(null);
+    setCorrectAnswers(0);
     setScreen("lesson");
   }
 
@@ -118,14 +120,19 @@ export default function App() {
     if (!selectedAnswer) return;
 
     if (questionIndex === QUESTIONS.length - 1) {
-      setXp((value) => value + 15);
+      const earnedXp = (correctAnswers + (isCorrect ? 1 : 0)) * 5 + 5;
+      setXp((value) => value + earnedXp);
       setCompletedLessons((value) => value + 1);
       setScreen("home");
       setQuestionIndex(0);
       setSelectedAnswer(null);
+      setCorrectAnswers(0);
       return;
     }
 
+    if (isCorrect) {
+      setCorrectAnswers((value) => value + 1);
+    }
     setQuestionIndex((value) => value + 1);
     setSelectedAnswer(null);
   }
@@ -252,7 +259,7 @@ export default function App() {
           <View style={[styles.feedback, isCorrect ? styles.feedbackCorrect : styles.feedbackWrong]}>
             <Text style={styles.feedbackTitle}>{isCorrect ? "آفرین! پاسخ درسته 🎉" : "اشکالی نداره؛ یاد می‌گیریم 💪"}</Text>
             <Text style={styles.feedbackBody}>
-              {isCorrect ? "یک قدم دیگه به هدفت نزدیک شدی." : `پاسخ درست: ${question.answer}`}
+              {isCorrect ? "۵ امتیاز برای این پاسخ درست می‌گیری." : `پاسخ درست: ${question.answer}؛ این سؤال امتیاز ندارد.`}
             </Text>
           </View>
         ) : null}
@@ -291,7 +298,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor={COLORS.cream} />
+      <StatusBar barStyle="dark-content" />
       {screen === "lesson" ? (
         renderLesson()
       ) : (
