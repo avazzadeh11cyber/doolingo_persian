@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Doolingo Persian",
+    "slug": "doolingo-persian",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.doolingopersian.app",
+      "supportsRTL": true,
+      "edgeToEdgeEnabled": true
+    },
+    "ios": {
+      "bundleIdentifier": "com.doolingopersian.app",
+      "supportsTablet": true
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
