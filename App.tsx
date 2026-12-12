@@ -129,7 +129,7 @@ export default function App() {
     if (!selectedAnswer) return;
 
     if (questionIndex === QUESTIONS.length - 1) {
-      const earnedXp = (correctAnswers + (isCorrect ? 1 : 0)) * 5 + 5;
+      const earnedXp = (correctAnswers + (isCorrect ? 1 : 0)) * 5;
       setXp((value) => value + earnedXp);
       setCompletedLessons((value) => value + 1);
       setScreen("home");
